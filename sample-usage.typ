@@ -9,8 +9,8 @@
 #set page(
   numbering: "1",
   footer: align(right)[#context {
-      counter(page).display("1")
-    }],
+    counter(page).display("1")
+  }],
 )
 
 #show heading: it => {
@@ -38,7 +38,9 @@
   #linebreak() #v(.5em)
   #text(size: 10pt)[Rolf Bremer, Jutta Klebe]
   #linebreak() #v(.5em)
-  #text(size: 10pt)[Contributors: \@epsilonhalbe, \@jewelpit, \@sbatial, \@lukasjuhrich, \@ThePuzzlemaker, \@hurzl, \@fungai2000, \@Iriamu19, \@edusantana ]
+  #text(
+    size: 10pt,
+  )[Contributors: \@epsilonhalbe, \@jewelpit, \@sbatial, \@lukasjuhrich, \@ThePuzzlemaker, \@hurzl, \@fungai2000, \@Iriamu19, \@edusantana ]
   #v(4em)
 ]
 
@@ -571,8 +573,7 @@ Even for symbols like `(ρ)`.
 #index([$(rho)$], initial: (letter: "Symbols", sort-by: "#"), apply-casing: false)
 Indexing should work for for any Unicode string like Cyrillic
 (Скороспелка#index(initial: (letter: "С", sort-by: "Ss"), "Скороспелка")) or German
-(Ölrückstoßabdämpfung).#index(initial: (letter: "Ö", sort-by: "Oo"),
-"Ölrückstoßabdämpfung") - though we need to add initials:
+(Ölrückstoßabdämpfung).#index(initial: (letter: "Ö", sort-by: "Oo"), "Ölrückstoßabdämpfung") - though we need to add initials:
 
 `#index(initial: (letter: "С", sort-by: "Ss"), "Скороспелка")`
 
@@ -588,8 +589,8 @@ or
 #set page(
   numbering: "i",
   footer: align(right)[#context {
-      counter(page).display("i")
-    }],
+    counter(page).display("i")
+  }],
 )
 
 // This marks the end of the range for the Entry-Key "Entries"
@@ -674,7 +675,7 @@ Here we select explicitly secondary and tertiary indexes.
 == Combined Index - all lower case
 
 Here we select explicitly secondary#index[Secondary Index] and tertiary#index[Tertiary
-Index] indexes and format them all lower case.
+  Index] indexes and format them all lower case.
 
 #columns(3)[
   #make-index(
@@ -695,7 +696,7 @@ Here we explicitly select only the Math index.
 
 #columns(3)[
   #make-index(
-    indexes: ("Math"),
+    indexes: "Math",
     sort-order: upper,
     use-bang-grouping: true,
   )
@@ -738,8 +739,8 @@ You can customize the look of the letter section#index[Letter Section]/heading u
     use-bang-grouping: true,
     section-title: my-section-title,
     section-body: (letter, counter, body) => {
-      block(inset: (left:.5em, right: .5em), body)
-    }
+      block(inset: (left: .5em, right: .5em), body)
+    },
   )
 ]
 
@@ -754,8 +755,8 @@ the first section does not have a line above it:
   #make-index(
     use-bang-grouping: true,
     section-title: (letter, counter) => {
-       if counter > 0 { v(1em) }
-      }
+      if counter > 0 { v(1em) }
+    },
   )
 ]
 
@@ -781,8 +782,8 @@ the first section does not have a line above it:
   #make-index(
     use-bang-grouping: true,
     section-title: (letter, counter) => {
-       if counter > 0 { line(length: 100%, stroke: .3pt + blue) }
-      }
+      if counter > 0 { line(length: 100%, stroke: .3pt + blue) }
+    },
   )
 ]
 
@@ -794,6 +795,6 @@ This is suitable for very small index pages.
 #columns(2)[
   #make-index(
     use-bang-grouping: true,
-    section-title: (letter, counter) => {}
+    section-title: (letter, counter) => {},
   )
 ]

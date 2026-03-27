@@ -1,7 +1,7 @@
 #import "../in-dexter.typ": *
 #set page("a6", flipped: true, numbering: "1")
 
-#show heading.where(level: 1): it => context{
+#show heading.where(level: 1): it => context {
   pagebreak(weak: true)
   it
 }
@@ -115,6 +115,6 @@ _Here we render the Index for the document:_
     use-page-counter: true,
     sort-order: upper,
     spc: none,
-    mpc: none
+    mpc: none,
   )
 ]

@@ -18,7 +18,7 @@ _A Test with alternate range-delimiter._
     use-bang-grouping: true,
     use-page-counter: true,
     sort-order: upper,
-    range-delimiter: [ to ]
+    range-delimiter: [ to ],
   )
 ]
 
@@ -27,6 +27,6 @@ _A Test with alternate range-delimiter._
     use-bang-grouping: true,
     use-page-counter: true,
     sort-order: upper,
-    range-delimiter: [ --- ]
+    range-delimiter: [ --- ],
   )
 ]

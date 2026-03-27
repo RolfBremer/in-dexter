@@ -32,18 +32,18 @@
   context {
     let loc = here()
     [#metadata((
-        fmt: fmt,
-        index-type: index-type,
-        initial: initial,
-        index-name: index,
-        location: loc.position(),
-        page-counter: counter(page).at(loc).at(0),
-        page-counter-end: counter(page).at(loc).at(0),
-        page-numbering: loc.page-numbering(),
-        entry: entry,
-        display: display,
-        apply-casing: apply-casing,
-      ))<jkrb_index>]
+      fmt: fmt,
+      index-type: index-type,
+      initial: initial,
+      index-name: index,
+      location: loc.position(),
+      page-counter: counter(page).at(loc).at(0),
+      page-counter-end: counter(page).at(loc).at(0),
+      page-numbering: loc.page-numbering(),
+      entry: entry,
+      display: display,
+      apply-casing: apply-casing,
+    ))<jkrb_index>]
   }
 )
 
@@ -93,14 +93,17 @@
     let entry = entries.at(0)
     if type(entry.key) == str and entry.key.len() > 0 {
       let display = entry.display
-      entries = entry.key.split("!").map(e => {
-        let d = if type(display) == str and display.contains(regex("!\w+")) {
-          e
-        } else {
-          display
-        }
-        (display: d, key: e)
-      })
+      entries = entry
+        .key
+        .split("!")
+        .map(e => {
+          let d = if type(display) == str and display.contains(regex("!\w+")) {
+            e
+          } else {
+            display
+          }
+          (display: d, key: e)
+        })
 
       if entries.last().key == "" {
         let emptyKeyIndex = entries.position(e => e.key == "")
@@ -154,7 +157,10 @@
       return p
     })
     let searchFunc = p => {
-      p.index-type == "Range" and p.rangeEnd == page-link.page or p.index-type == indextype.Cardinal and p.page == page-link.page and p.fmt == page-link.fmt
+      (
+        p.index-type == "Range" and p.rangeEnd == page-link.page
+          or p.index-type == indextype.Cardinal and p.page == page-link.page and p.fmt == page-link.fmt
+      )
     }
     let foundRange = pageRanges.find(searchFunc)
     if foundRange == none {
@@ -191,27 +197,29 @@
     }
 
     // Handle tuple as (display, key)
-    let entries = entry.pos().map(e => {
-      if type(e) == content {
-        e = as-text(e)
-      }
-      let disp = if display == auto {
-        e
-      } else {
-        display
-      }
-
-      let k = none
-      if type(e) == array {
-        if e.len() == 2 {
-          disp = e.at(0)
-          k = e.at(1)
+    let entries = entry
+      .pos()
+      .map(e => {
+        if type(e) == content {
+          e = as-text(e)
         }
-      } else {
-        k = as-text(e)
-      }
-      (display: disp, key: k)
-    })
+        let disp = if display == auto {
+          e
+        } else {
+          display
+        }
+
+        let k = none
+        if type(e) == array {
+          if e.len() == 2 {
+            disp = e.at(0)
+            k = e.at(1)
+          }
+        } else {
+          k = as-text(e)
+        }
+        (display: disp, key: k)
+      })
 
     if entries.len() == 0 {
       panic("expected entry to have at least one entry to add to the index")
@@ -242,7 +250,6 @@
         } else {
           panic("Expected initial to be either a 'string' or '(letter: <string>, sort-by: <none|string>)'")
         }
-
       }
       let reg-entry = register.at(initial-letter, default: (:))
       register.insert(
@@ -353,7 +360,7 @@
   let display = entry.at("display", default: idx)
   let render-function = render-link.with(use-page-counter, range-delimiter, spc, mpc)
 
-let rendered-pages = {
+  let rendered-pages = {
     let p = pages.map(render-function)
     box(width: lvl * 1em)
     apply-entry-casing(
@@ -370,7 +377,17 @@ let rendered-pages = {
 
   let rendered-entries = if sub-entries.keys().len() > 0 [
     #for key in sub-entries.keys().sorted(key: sort-order) [
-      #render-entry(key, sub-entries.at(key), lvl + 1, use-page-counter, sort-order, entry-casing, range-delimiter, spc, mpc)
+      #render-entry(
+        key,
+        sub-entries.at(key),
+        lvl + 1,
+        use-page-counter,
+        sort-order,
+        entry-casing,
+        range-delimiter,
+        spc,
+        mpc,
+      )
     ]
   ]
   [
@@ -409,13 +426,13 @@ let rendered-pages = {
   mpc: "ff.",
   range-delimiter: [--],
   indexes: auto,
-  surround: (body) => {
-      set par(first-line-indent: 0pt, spacing: 0.65em, hanging-indent: 1em)
-      body
+  surround: body => {
+    set par(first-line-indent: 0pt, spacing: 0.65em, hanging-indent: 1em)
+    body
   },
-  section-container: (section) => {section},
+  section-container: section => { section },
   section-title: (letter, counter) => heading(level: 2, numbering: none, outlined: false, letter),
-  section-body: (letter, counter, body) => {body}
+  section-body: (letter, counter, body) => { body },
 ) = (
   context {
     surround({
@@ -446,7 +463,17 @@ let rendered-pages = {
             let entry = register.at(letter)
             // sort and render entries
             for idx in entry.keys().sorted(key: sort-order) {
-              render-entry(idx, entry.at(idx), 0, use-page-counter, sort-order, entry-casing, range-delimiter, spc, effective-mpc)
+              render-entry(
+                idx,
+                entry.at(idx),
+                0,
+                use-page-counter,
+                sort-order,
+                entry-casing,
+                range-delimiter,
+                spc,
+                effective-mpc,
+              )
             }
           })
         })

@@ -34,13 +34,13 @@
   #linebreak() #v(1em)
   #text(size: 16pt)[An index package for Typst]
   #linebreak() #v(.5em)
-  #text(size: 12pt)[Version 0.7.2 (26.6.2025)]
+  #text(size: 12pt)[Version 0.8.0 (29.3.2026)]
   #linebreak() #v(.5em)
   #text(size: 10pt)[Rolf Bremer, Jutta Klebe]
   #linebreak() #v(.5em)
   #text(
     size: 10pt,
-  )[Contributors: \@epsilonhalbe, \@jewelpit, \@sbatial, \@lukasjuhrich, \@ThePuzzlemaker, \@hurzl, \@fungai2000, \@Iriamu19, \@edusantana ]
+  )[Contributors: \@epsilonhalbe, \@jewelpit, \@sbatial, \@lukasjuhrich, \@ThePuzzlemaker, \@hurzl, \@fungai2000, \@Iriamu19, \@edusantana, \@timj ]
   #v(4em)
 ]
 
@@ -76,7 +76,7 @@ breaking changes #index[Breaking Changes] in its next iteration.
 The package is also available via Typst's built-in Package Manager:
 
 ```typ
-    #import "@preview/in-dexter:0.7.2": *
+    #import "@preview/in-dexter:0.8.0": *
 ```
 
 Note, that the version number of the typst package has to be adapted to get the wanted
@@ -154,7 +154,6 @@ nesting level.
 Alternatively or complementing to the grouping syntax above, the "bang style" syntax known
 from LaTeX can be used:
 
-// TODO: Make nice samples
 ```typ
     #index("Sample!medical!X-Ray")
 ```
@@ -304,6 +303,7 @@ or shorter
     #index(fmt: strong, [The Entry Phrase])
 ```
 
+#index[Index Page]
 For convenience in-dexter exposes `index-main` which formats the entry bold. It is
 semantically named to decouple the markup from the actual style. One can decide to have
 the main entries slanted or color formatted, which makes it clear that the style should
@@ -339,7 +339,7 @@ Sometimes, an index entry is too long to fit on a single line. In such cases, th
 `in-dexter` package will not apply the `hanging-indent` and `first-line-indent` parameters
 to the entry, so that the first line is indented, and the following lines are hanging
 indented. Instead, the entry will be displayed as a single line, which may lead to entries
-that are not properly aligned in the index page.
+that are not properly aligned in the index page#index-main[Index Page].
 
 This is an example of the hanging-indent#index("Hanging indent", "a longer line that will
 wrap around to a new line")  problem in the index:
@@ -479,8 +479,8 @@ follow it in the source.
 
 If page number 1 is not the first physical page#index-main[physical page] of the document,
 the parameter ` use-page-counter` of the `make-index()` function can be set to `true`.
-Default is `false`. In-dexter uses the page counter instead of the physical page number
-then.
+Default is `false`. In-dexter uses the page counter instead of the physical
+page#index[physical page] number then.
 
 
 === Customize Letter Section Headings<sec:customize-letter-section>
@@ -744,6 +744,8 @@ You can customize the look of the letter section#index[Letter Section]/heading u
   )
 ]
 
+#pagebreak()
+
 
 === Sample with a small gap as section divider:
 
@@ -759,6 +761,38 @@ the first section does not have a line above it:
     },
   )
 ]
+
+#pagebreak()
+
+
+=== Sample with an arrow as separator between entry and page numbers
+
+#columns(2)[
+  #make-index(
+    use-bang-grouping: true,
+    section-title: (letter, counter) => {
+      if counter > 0 { v(1em) }
+    },
+    separator: () => box(width: 1fr)[#set align(center);#sym.arrow.r]
+  )
+]
+
+#pagebreak()
+
+
+=== Sample with comma and blank as separator; inline
+
+#columns(2)[
+  #make-index(
+    use-bang-grouping: true,
+    section-title: (letter, counter) => {
+      if counter > 0 { v(1em) }
+    },
+    separator: () => [, ]
+  )
+]
+
+#pagebreak()
 
 
 === Sample with a line as section divider:
@@ -786,6 +820,8 @@ the first section does not have a line above it:
     },
   )
 ]
+
+#pagebreak()
 
 
 === Sample without letter section headings:

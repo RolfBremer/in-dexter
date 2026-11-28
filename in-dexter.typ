@@ -8,6 +8,11 @@
   Cardinal: "Cardinal",
 )
 
+#let indexkind = (
+  Main: "Main",
+  Normal: "Normal",
+)
+
 // Adds a new entry to the index
 // @param fmt: function: content -> content
 // @param index-type: indextype.Cardinal, indextype.Start, indextype.End.
@@ -18,6 +23,7 @@
 // @param display: If given, this will be the displayed content in the index page (instead of the key entry).
 // @param apply-casing: If set to auto (default) the parameter from make-index is used.
 //    Otherwise it overwrites the setting. Set to false for entries starting with a formula!
+// @param kind: Defines the kind of the entry - normal or main.
 // @param ..entry, variable argument to nest index entries (left to right). Only the last, rightmost
 // entry is the key for the entry. The others are used for grouping.
 #let index(
@@ -27,11 +33,13 @@
   index: "Default",
   display: auto,
   apply-casing: auto,
+  kind: indexkind.Normal,
   ..entry,
 ) = (
   context {
     let loc = here()
     [#metadata((
+      kind: kind,
       fmt: fmt,
       index-type: index-type,
       initial: initial,
@@ -48,7 +56,7 @@
 )
 
 // Default function to semantically mark main entries in the index
-#let index-main = index.with(fmt: strong)
+#let index-main = index.with(fmt: strong, kind: indexkind.Main)
 
 #let as-text(input) = {
   let t = type(input)
@@ -56,6 +64,8 @@
     ""
   } else if t == str {
     input
+  } else if input.func() == smartquote {
+    if input.double { "\"" } else { "'" }
   } else if t == label {
     repr(input)
   } else if t == int {
@@ -156,17 +166,35 @@
       }
       return p
     })
-    let searchFunc = p => {
+
+    let searchPredicate = p => {
       (
-        p.index-type == "Range" and p.rangeEnd == page-link.page
-          or p.index-type == indextype.Cardinal and p.page == page-link.page and p.fmt == page-link.fmt
+        p.kind == page-link.kind
+          and p.page-numbering == page-link.page-numbering
+          and p.rangeEnd >= page-link.page
+          and p.page <= page-link.page
       )
     }
-    let foundRange = pageRanges.find(searchFunc)
+
+    let foundRange = pageRanges.find(searchPredicate)
     if foundRange == none {
       pageRanges.push(page-link)
     }
-    current-entry.insert("pages", pageRanges)
+
+    // Remove double entries from pageRanges; prioritize main
+    let alls = pageRanges.filter(p => p.kind == indexkind.Main and p.index-type != indextype.End)
+    for p in pageRanges {
+      if p.kind == indexkind.Main or p.index-type == indextype.End {
+        continue
+      }
+      let e = alls.find(m => p.page >= m.page and (m.index-type == indextype.Start or p.page <= m.rangeEnd))
+      if e == none {
+        alls.push(p)
+      }
+    }
+    alls = alls.sorted(key: p => p.page)
+
+    current-entry.insert("pages", alls)
     reg-entry.insert(key, current-entry)
   }
   reg-entry
@@ -179,6 +207,7 @@
 
   for indexed in query(<jkrb_index>) {
     let (
+      kind,
       fmt,
       index-type,
       initial,
@@ -257,6 +286,7 @@
         make-entries(
           entries,
           (
+            kind: kind,
             page: location.page,
             rangeEnd: location.page,
             fmt: fmt,
@@ -325,6 +355,19 @@
   }
 }
 
+// #let apply-entry-casing(display, entry-casing, apply-casing) = {
+//   if apply-casing != false {
+//     show text: it => (
+//       context {
+//           entry-casing(it.text)
+//         } else {
+//           it
+//         }
+//     )
+//   }
+//   display
+// }
+
 #let apply-entry-casing(display, entry-casing, apply-casing) = {
   let applied = state("applied", false)
   applied.update(false)
@@ -352,7 +395,7 @@
 }
 
 // Internal function to format a plain or nested entry
-#let render-entry(idx, entry, lvl, use-page-counter, sort-order, entry-casing, range-delimiter, spc, mpc) = {
+#let render-entry(idx, entry, lvl, use-page-counter, sort-order, entry-casing, range-delimiter, spc, mpc, separator) = {
   // Pages are collected in source order, which is not always page order:
   // a mark in a floating figure can land on a later page than the marks
   // after it.
@@ -363,13 +406,17 @@
   let rendered-pages = {
     let p = pages.map(render-function)
     box(width: lvl * 1em)
-    apply-entry-casing(
+
+    [#apply-entry-casing(
       display,
       entry-casing,
       entry.at("apply-casing", default: auto),
-    )
-    box(width: 1fr)
-    p.join(", ")
+    )]
+
+    if p.len() > 0 {
+      [#separator()]
+      [#p.join(", ")]
+    }
     parbreak()
   }
 
@@ -387,6 +434,7 @@
         range-delimiter,
         spc,
         mpc,
+        separator,
       )
     ]
   ]
@@ -415,6 +463,7 @@
 // @param section-container (default: section) a function to wrap the whole section in a container.
 // @param section-title (default: heading(level: 2, numbering: none, outlined: false, letter))
 // @param section-body (default: body) a function to render the body of the section.
+// @param separator (default: () => box(width: 1fr, [ ])) function to render the separator between entry and page numbers.
 #let make-index(
   title: none,
   outlined: false,
@@ -433,6 +482,7 @@
   section-container: section => { section },
   section-title: (letter, counter) => heading(level: 2, numbering: none, outlined: false, letter),
   section-body: (letter, counter, body) => { body },
+  separator: () => box(width: 1fr, [ ]),
 ) = (
   context {
     surround({
@@ -473,6 +523,7 @@
                 range-delimiter,
                 spc,
                 effective-mpc,
+                separator,
               )
             }
           })
